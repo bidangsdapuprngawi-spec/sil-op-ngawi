@@ -69,8 +69,11 @@ a{color:var(--blue2)}button{font:inherit;cursor:pointer}.hidden{display:none!imp
 const UPTD=["UPTD Wilayah I","UPTD Wilayah II","UPTD Wilayah III","UPTD Wilayah IV","UPTD Wilayah V","Dinas PUPR Ngawi"];
 const MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const ROLES=["Admin","Verifikator","User"];
+const COPYRIGHT_OWNER="SIL-OP Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Ngawi";
+function copyrightText(){return `© ${new Date().getFullYear()} ${COPYRIGHT_OWNER}. Hak cipta dilindungi undang-undang.`}
+function copyrightHTML(){return `<span class="copyright">${esc(copyrightText())}</span>`}
 let DB={users:[],laporan:[],berita:[],informasi:[],pesan:[],arsipPesan:[],notifikasi:[]};
-let page="dashboard",F={chartYear:new Date().getFullYear(),hasilMode:"uptd",hasilYear:new Date().getFullYear(),hasilMonth:""},tempImg={},tempFile={},editId=null,editMode="self",popupPhotos=[];
+let page="dashboard",F={chartYear:new Date().getFullYear(),hasilMode:"uptd",hasilYear:new Date().getFullYear(),hasilMonth:"",a4User:"",a4Month:"",a4Year:"",a4Status:""},tempImg={},tempFile={},editId=null,editMode="self",popupPhotos=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -159,7 +162,7 @@ function renderAuth(mode="login"){tempImg={};tempFile={};ensureInitialAdmin();if
  <div class="berita-zone"><div class="section-title"><h3>📢 BERITA & PENGUMUMAN</h3></div>${beritaCards(DB.berita,4)}</div></section>
  <section class="auth-right"><div class="card auth-card"><div class="tabs"><button type="button" class="tab ${mode==="login"?"active":""}" onclick="renderAuth('login')">Login</button><button type="button" class="tab ${mode==="daftar"?"active":""}" onclick="renderAuth('daftar')">Daftar</button><button type="button" class="tab ${mode==="lupa"?"active":""}" onclick="renderAuth('lupa')">Lupa Sandi</button></div>${form}
  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="actions"><button type="button" class="btn secondary" onclick="openPanduanModal()">📖 Panduan Pengguna</button></div>
- <p class="small muted">Perangkat baru langsung ke Login/Daftar. Pengaturan Telegram hanya dilakukan Admin. Karyawan cukup daftar, login, lalu mengirim laporan.</p><p class="small muted" style="text-align:center"><span class="badge green">Admin Awal v6</span></p></div></section></div>`;hydrateImages()}
+ <p class="small muted">Perangkat baru langsung ke Login/Daftar. Pengaturan Telegram hanya dilakukan Admin. Karyawan cukup daftar, login, lalu mengirim laporan.</p><p class="small muted" style="text-align:center"><span class="badge green">KOP A4 v9</span></p><p class="small muted" style="text-align:center">${copyrightHTML()}</p></div></section></div>`;hydrateImages()}
 async function handleCreateUser(e,role){e.preventDefault();ensureInitialAdmin();role="User";const f=new FormData(e.target);const email=String(f.get("email")).trim().toLowerCase();
  if(email===initialAdminConfig().login){toast("Login tersebut khusus Admin awal","error");return false}
  if(active(DB.users).some(u=>u.email===email)){toast("Email sudah terdaftar","error");return false}busy(true);
@@ -180,7 +183,7 @@ async function handleForgot(e){e.preventDefault();ensureInitialAdmin();const ema
  await persist();toast("Permintaan terkirim ke Admin di dalam aplikasi","success");renderAuth("login");return false}
 function logout(){if(isInitialAdmin(currentUser()))localStorage.removeItem("silop_admin_key");localStorage.removeItem("silop_session");renderAuth("login")}
 /* APP SHELL */
-const MENUS=[["dashboard","🏠 Dashboard","all"],["input","📝 Input Laporan","all"],["rekap-saya","🗂️ Rekap Laporan Saya","all"],["verifikasi","✅ Verifikasi Laporan","verif"],["rekap-semua","📚 Rekap Semua Laporan","verif"],["hasil","📊 Hasil Laporan Keseluruhan","verif"],["berita","📢 Berita","all"],["informasi","🔗 Informasi","all"],["pesan","✉️ Pesan","all"],["arsip","🗄️ Arsip Pesan","all"],["notifikasi","🔔 Notifikasi","all"],["profil","👤 Profil","all"],["users","👥 Manajemen User","admin"],["backup","💾 Backup & Restore","admin"],["telegram","⚙️ Pengaturan Telegram","admin"],["panduan","📖 Panduan Setup","all"]];
+const MENUS=[["dashboard","🏠 Dashboard","all"],["input","📝 Input Laporan","all"],["rekap-saya","🗂️ Rekap Laporan Saya","all"],["verifikasi","✅ Verifikasi Laporan","verif"],["rekap-semua","📚 Rekap Semua Laporan","verif"],["hasil","📊 Hasil Laporan Keseluruhan","verif"],["lembar-a4","🧾 Lembar Laporan A4","all"],["berita","📢 Berita","all"],["informasi","🔗 Informasi","all"],["pesan","✉️ Pesan","all"],["arsip","🗄️ Arsip Pesan","all"],["notifikasi","🔔 Notifikasi","all"],["profil","👤 Profil","all"],["users","👥 Manajemen User","admin"],["backup","💾 Backup & Restore","admin"],["telegram","⚙️ Pengaturan Telegram","admin"],["panduan","📖 Panduan Setup","all"]];
 function canAccess(p,u=currentUser()){const m=MENUS.find(x=>x[0]===p);if(!m||!u)return false;return m[2]==="all"||(m[2]==="verif"&&isVerif(u))||(m[2]==="admin"&&isAdmin(u))}
 function go(p){if(!canAccess(p)){toast("Menu ini tidak tersedia untuk role Anda","error");return}page=p;if(p!=="input"){editId=null}renderApp()}
 function refresh(){if(currentUser())renderApp();else renderAuth()}
@@ -192,14 +195,14 @@ function renderApp(){const u=currentUser();if(!u){renderAuth();return}if(!canAcc
  $("appView").classList.remove("hidden");
  $("appView").innerHTML=`<div id="sideOverlay"></div><div class="app" dir="ltr"><aside class="sidebar" id="sidebar"><div class="brand">${logoHTML()}<h2>${titleHTML()}</h2></div>
  <div class="side-user">${avatarHTML(u,48)}<div><b>${esc(u.nama)}</b><div class="small">${esc(u.role)} • ${esc(u.uptd)}</div></div></div>
- <nav class="menu">${MENUS.filter(m=>canAccess(m[0],u)).map(m=>`<button type="button" class="${page===m[0]?"active":""}" onclick="go('${m[0]}')">${m[1]}</button>`).join("")}<button type="button" onclick="logout()">🚪 Logout</button></nav><div style="margin-top:16px;text-align:center;font-size:11px;opacity:.75">SIL-OP Admin Awal v6</div></aside>
- <main class="main"><header class="topbar"><button type="button" class="icon-btn hamburger" onclick="toggleSidebar()">☰</button><h2>${esc(title.replace(/^[^ ]+ /,""))}</h2><span class="badge green">Admin Awal v6</span>
+ <nav class="menu">${MENUS.filter(m=>canAccess(m[0],u)).map(m=>`<button type="button" class="${page===m[0]?"active":""}" onclick="go('${m[0]}')">${m[1]}</button>`).join("")}<button type="button" onclick="logout()">🚪 Logout</button></nav><div style="margin-top:16px;text-align:center;font-size:11px;opacity:.85;line-height:1.55">SIL-OP KOP A4 v9<br>${copyrightHTML()}</div></aside>
+ <main class="main"><header class="topbar"><button type="button" class="icon-btn hamburger" onclick="toggleSidebar()">☰</button><h2>${esc(title.replace(/^[^ ]+ /,""))}</h2><span class="badge green">KOP A4 v9</span>
  <button type="button" class="icon-btn" title="Notifikasi" onclick="go('notifikasi')">🔔${unreadN?`<span class="count">${unreadN}</span>`:""}</button>
  <button type="button" class="icon-btn" title="Pesan" onclick="go('pesan')">✉️${unreadP?`<span class="count">${unreadP}</span>`:""}</button>
  <div class="top-user">${avatarHTML(u)}<div class="nama"><b>${esc(u.nama)}</b><div class="small muted">${esc(u.role)}</div></div></div></header>
- <section class="content" id="content">${pageHTML()}</section></main></div>`;hydrateImages()}
+ <section class="content" id="content">${pageHTML()}<footer class="app-footer">${copyrightHTML()}</footer></section></main></div>`;hydrateImages()}
 function toggleSidebar(){$("sidebar").classList.toggle("open");$("sideOverlay").className=$("sidebar").classList.contains("open")?"overlay":"";$("sideOverlay").onclick=toggleSidebar}
-function pageHTML(){switch(page){case"input":return inputPage();case"rekap-saya":return rekapSayaPage();case"verifikasi":return verifikasiPage();case"rekap-semua":return rekapSemuaPage();case"hasil":return hasilPage();case"berita":return beritaPage();case"informasi":return informasiPage();case"pesan":return pesanPage(false);case"arsip":return pesanPage(true);case"notifikasi":return notifikasiPage();case"profil":return profilPage();case"users":return usersPage();case"backup":return backupPage();case"telegram":return telegramPage();case"panduan":return panduanPage();default:return dashboardPage()}}
+function pageHTML(){switch(page){case"input":return inputPage();case"rekap-saya":return rekapSayaPage();case"verifikasi":return verifikasiPage();case"rekap-semua":return rekapSemuaPage();case"hasil":return hasilPage();case"lembar-a4":return lembarA4Page();case"berita":return beritaPage();case"informasi":return informasiPage();case"pesan":return pesanPage(false);case"arsip":return pesanPage(true);case"notifikasi":return notifikasiPage();case"profil":return profilPage();case"users":return usersPage();case"backup":return backupPage();case"telegram":return telegramPage();case"panduan":return panduanPage();default:return dashboardPage()}}
 function scopeLaporan(){const u=currentUser();return active(DB.laporan).filter(l=>isVerif(u)||l.emailUser===u.email)}
 function chartHTML(){const year=Number(F.chartYear);const data=scopeLaporan().filter(l=>Number(l.tahun)===year);const series=[["Diterima","#10b981"],["Menunggu Verifikasi","#f59e0b"],["Ditolak","#ef4444"]];
  const counts=MONTHS.map(m=>series.map(([s])=>data.filter(l=>l.bulan===m&&l.status===s).length));const max=Math.max(1,...counts.flat());
@@ -279,10 +282,10 @@ function popupLaporan(id){const l=active(DB.laporan).find(x=>x.id===id);if(!l)re
  <div><span>Tanggal Pelaksanaan</span>${fmtDate(l.tanggalPelaksanaan)}</div><div><span>Bulan / Tahun</span>${esc(l.bulan)} ${esc(l.tahun)}</div><div><span>Luas / Volume</span>${esc(l.volume)}</div><div><span>Waktu Submit</span>${fmtDT(l.createdAt)}</div>
  <div><span>Folder Virtual</span>${esc(l.uptd)} / ${esc(l.nama)} / ${esc(l.tahun)} / ${esc(l.bulan)}</div><div><span>Nama File Foto 100%</span>${esc(l["namaFile_foto100"]||"-")}.jpg</div>
  <div><span>Catatan Verifikator</span>${esc(l.catatan||"-")}</div><div><span>Saran Tindak Lanjut</span>${esc(l.saran||"-")}</div>
- <div><span>Diverifikasi Oleh</span>${esc(l.diverifikasiOleh||"-")}</div><div><span>Status Sinkron</span>${esc(l.syncStatus||"Lokal")}</div></div>`,true)}
+ <div><span>Diverifikasi Oleh</span>${esc(l.diverifikasiOleh||"-")}</div><div><span>Status Sinkron</span>${esc(l.syncStatus||"Lokal")}</div></div><div class="actions" style="margin-top:16px"><button type="button" class="btn amber" onclick="openLembarA4Email('${encodeURIComponent(l.emailUser||"")}')">🧾 Lembar A4 User Ini</button></div>`,true)}
 function switchPopupPhoto(i){const p=popupPhotos[i];const img=$("popupImg");img.src=p[1]||"";img.dataset.tgfile=p[2]||"";delete img.dataset.done;hydrateImages()}
 function rekapSayaPage(){const u=currentUser();const list=applyLaporanFilter(active(DB.laporan).filter(l=>l.emailUser===u.email),"saya");
- return `<div class="page-head"><div><h2>Rekap Laporan Saya</h2><p>Laporan dapat diedit selama menunggu verifikasi atau ditolak.</p></div><button type="button" class="btn" onclick="go('input')">+ Input Laporan</button></div>${filterControls("saya")}${laporanTable(list,"self")}`}
+ return `<div class="page-head"><div><h2>Rekap Laporan Saya</h2><p>Laporan dapat diedit selama menunggu verifikasi atau ditolak.</p></div><div class="actions"><button type="button" class="btn amber" onclick="openLembarA4Email('${encodeURIComponent(u.email)}')">🧾 Lembar A4 Saya</button><button type="button" class="btn" onclick="go('input')">+ Input Laporan</button></div></div>${filterControls("saya")}${laporanTable(list,"self")}`}
 function verifikasiPage(){const list=applyLaporanFilter(active(DB.laporan).filter(l=>["Menunggu Verifikasi","Ditolak"].includes(l.status)),"verif");
  return `<div class="page-head"><div><h2>Verifikasi Laporan</h2><p>Terima, edit, atau tolak laporan beserta saran tindak lanjut.</p></div></div>${filterControls("verif")}${laporanTable(list,"verif")}`}
 function rekapSemuaPage(){const names=[...new Set(active(DB.laporan).map(l=>l.nama))].sort();const years=[...new Set(active(DB.laporan).map(l=>String(l.tahun)))].sort().reverse();
@@ -290,9 +293,9 @@ function rekapSemuaPage(){const names=[...new Set(active(DB.laporan).map(l=>l.na
  <select class="input" onchange="F.semuaNama=this.value;renderApp()"><option value="">Semua Karyawan</option>${names.map(x=>`<option ${F.semuaNama===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
  <select class="input" onchange="F.semuaTahun=this.value;renderApp()"><option value="">Semua Tahun</option>${years.map(x=>`<option ${F.semuaTahun===x?"selected":""}>${x}</option>`).join("")}</select>`;
  const list=applyLaporanFilter(active(DB.laporan),"semua");
- return `<div class="page-head"><div><h2>Rekap Semua Laporan</h2><p>Khusus Admin dan Verifikator. Filter per UPTD dan per karyawan.</p></div></div>${filterControls("semua",extra)}${laporanTable(list,"semua")}`}
+ return `<div class="page-head"><div><h2>Rekap Semua Laporan</h2><p>Khusus Admin dan Verifikator. Filter per UPTD dan per karyawan.</p></div><button type="button" class="btn amber" onclick="go('lembar-a4')">🧾 Lembar A4 per User</button></div>${filterControls("semua",extra)}${laporanTable(list,"semua")}`}
 function hasilPage(){let list=active(DB.laporan).filter(l=>String(l.tahun)===String(F.hasilYear)&&(!F.hasilMonth||l.bulan===F.hasilMonth));
- const groups={};list.forEach(l=>{const k=F.hasilMode==="uptd"?l.uptd:l.nama;groups[k]=groups[k]||{nama:k,uptd:l.uptd,total:0,hari:new Set(),diterima:0,menunggu:0,ditolak:0,volume:0,pekerjaan:new Set()};
+ const groups={};list.forEach(l=>{const k=F.hasilMode==="uptd"?l.uptd:l.nama;groups[k]=groups[k]||{nama:k,email:l.emailUser||"",uptd:l.uptd,total:0,hari:new Set(),diterima:0,menunggu:0,ditolak:0,volume:0,pekerjaan:new Set()};
  const g=groups[k];g.total++;g.hari.add(l.tanggalPelaksanaan);if(l.status==="Diterima")g.diterima++;else if(l.status==="Ditolak")g.ditolak++;else g.menunggu++;g.volume+=parseFloat(String(l.volume).replace(",","."))||0;g.pekerjaan.add(l.pekerjaan)});
  const rows=Object.values(groups).sort((a,b)=>b.total-a.total);window.lastHasil=rows;
  return `<div class="page-head"><div><h2>Hasil Laporan Keseluruhan</h2><p>Jumlah laporan, hari masuk, dan output pekerjaan.</p></div><button type="button" class="btn amber" onclick="downloadHasilCSV()">Unduh CSV</button></div>
@@ -300,9 +303,238 @@ function hasilPage(){let list=active(DB.laporan).filter(l=>String(l.tahun)===Str
  <input class="input" type="number" value="${F.hasilYear}" onchange="F.hasilYear=this.value;renderApp()" style="max-width:130px">
  <select class="input" onchange="F.hasilMonth=this.value;renderApp()"><option value="">Semua Bulan</option>${MONTHS.map(m=>`<option ${F.hasilMonth===m?"selected":""}>${m}</option>`).join("")}</select></div>
  ${rows.length?`<div class="table-wrap"><table><thead><tr><th>${F.hasilMode==="uptd"?"UPTD":"Nama User"}</th><th>Jumlah Laporan</th><th>Hari Masuk</th><th>Diterima</th><th>Menunggu</th><th>Ditolak</th><th>Total Volume Angka</th><th>Output Pekerjaan</th></tr></thead><tbody>
- ${rows.map(g=>`<tr><td><b>${esc(g.nama)}</b>${F.hasilMode==="user"?`<div class="small muted">${esc(g.uptd)}</div>`:""}</td><td>${g.total}</td><td>${g.hari.size} hari</td><td>${g.diterima}</td><td>${g.menunggu}</td><td>${g.ditolak}</td><td>${g.volume}</td><td>${esc([...g.pekerjaan].join("; "))}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Belum ada data pada filter ini.</div>`}`}
+ ${rows.map(g=>`<tr><td><b>${esc(g.nama)}</b>${F.hasilMode==="user"?`<div class="small muted">${esc(g.uptd)}</div><button type="button" class="btn small amber" style="margin-top:7px" onclick="openLembarA4Email('${encodeURIComponent(g.email||"")}')">🧾 Lembar A4</button>`:""}</td><td>${g.total}</td><td>${g.hari.size} hari</td><td>${g.diterima}</td><td>${g.menunggu}</td><td>${g.ditolak}</td><td>${g.volume}</td><td>${esc([...g.pekerjaan].join("; "))}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Belum ada data pada filter ini.</div>`}`}
 function downloadBlob(content,name,type="application/json"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function downloadHasilCSV(){const rows=window.lastHasil||[];const csv="Nama;Jumlah Laporan;Hari Masuk;Diterima;Menunggu;Ditolak;Total Volume;Output Pekerjaan\n"+rows.map(g=>[g.nama,g.total,g.hari.size,g.diterima,g.menunggu,g.ditolak,g.volume,[...g.pekerjaan].join(" | ")].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(";")).join("\n");downloadBlob(csv,"hasil-laporan-silup.csv","text/csv")}
+
+/* LEMBAR LAPORAN A4 PER USER + COPYRIGHT */
+const A4_CSS=`
+.copyright{font-size:11px;line-height:1.5}
+.app-footer{text-align:center;color:var(--muted);padding:22px 10px 4px}
+.a4-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.a4-controls .field{margin:0;min-width:170px;flex:1}
+.a4-controls .field.wide{flex:2;min-width:230px}
+.a4-wrap{overflow:auto;padding:18px;background:#dbe7ec;border:1px solid var(--line);border-radius:16px}
+.a4-sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#111827;padding:13mm 14mm 12mm;box-shadow:0 12px 34px rgba(8,47,73,.22);font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.42}
+.a4-kop{position:relative;display:grid;grid-template-columns:24mm 1fr;gap:3mm;align-items:center;text-align:center;border-bottom:3.5px solid #000;padding-bottom:7px;margin-bottom:16px}
+.a4-kop::after{content:"";position:absolute;left:0;right:0;bottom:-4.5px;border-bottom:1px solid #000}
+.a4-kop img{width:21mm;height:27mm;object-fit:contain;justify-self:center}
+.a4-kop .kop-text{min-width:0}
+.a4-kop .pemerintah{font-size:13pt;line-height:1.15}
+.a4-kop .dinas{font-size:16pt;font-weight:800;line-height:1.15;white-space:nowrap}
+.a4-kop .alamat{font-size:10.5pt;line-height:1.25}
+.a4-title{text-align:center;font-size:13pt;font-weight:800;text-transform:uppercase;margin:4px 0 2px}
+.a4-subtitle{text-align:center;font-size:10pt;margin-bottom:12px}
+.a4-meta{width:100%;border-collapse:collapse;margin:8px 0 14px}
+.a4-meta th,.a4-meta td{border:1px solid #9ca3af;padding:5px 7px;vertical-align:top;text-align:left}
+.a4-meta th{background:#e0f2fe;width:27%;font-size:9.5pt}
+.a4-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.a4-summary div{border:1px solid #9ca3af;background:#f8fafc;padding:7px;text-align:center}
+.a4-summary b{display:block;font-size:15pt;color:#075985}
+.a4-report{border:1.5px solid #374151;margin:0 0 12px;padding:9px;break-inside:avoid;page-break-inside:avoid}
+.a4-report h3{margin:0 0 7px;font-size:11.5pt;color:#082f49}
+.a4-detail{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;margin-bottom:8px}
+.a4-detail div{border-bottom:1px dotted #cbd5e1;padding:2px 0}
+.a4-detail span{display:block;font-size:8pt;font-weight:800;text-transform:uppercase;color:#64748b}
+.a4-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.a4-photos figure{margin:0;border:1px solid #9ca3af;background:#f8fafc}
+.a4-photos img{width:100%;height:42mm;object-fit:cover;display:block;background:#e5e7eb}
+.a4-photos figcaption{text-align:center;font-weight:800;font-size:9pt;padding:4px;background:#e0f2fe}
+.a4-photo-empty{height:42mm;display:grid;place-items:center;color:#64748b;text-align:center;padding:8px}
+.a4-empty{border:2px dashed #9ca3af;padding:22px;text-align:center;color:#64748b;margin:14px 0}
+.a4-sign{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:20px;break-inside:avoid;page-break-inside:avoid}
+.a4-sign .sign-box{text-align:center}
+.a4-sign .space{height:58px}
+.a4-sign .name{font-weight:800;text-decoration:underline}
+.a4-footer{border-top:1px solid #9ca3af;margin-top:16px;padding-top:6px;text-align:center;color:#475569;font-size:8.5pt}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  body{background:#fff!important}
+  .sidebar,.topbar,.page-head,.a4-controls,.app-footer,#toast,#spinner,.modal{display:none!important}
+  .main{margin:0!important;width:100%!important}
+  .content{padding:0!important;max-width:none!important}
+  .a4-wrap{overflow:visible;padding:0;background:#fff;border:0;border-radius:0}
+  .a4-sheet{width:auto;min-height:auto;margin:0;padding:0;box-shadow:none}
+  .a4-report{break-inside:avoid;page-break-inside:avoid}
+}
+`;
+(function injectA4CSS(){try{const st=document.createElement("style");st.textContent=A4_CSS;document.head.appendChild(st)}catch(e){}})();
+function a4Users(){
+  const map=new Map();
+  active(DB.users).forEach(u=>{if(u.email)map.set(String(u.email).toLowerCase(),{id:u.id||"",nama:u.nama||u.email,email:String(u.email).toLowerCase(),noHp:u.noHp||"",uptd:u.uptd||"",role:u.role||"User",fotoProfil:u.fotoProfil||""})});
+  active(DB.laporan).forEach(l=>{const email=String(l.emailUser||"").toLowerCase();if(email&&!map.has(email))map.set(email,{id:"",nama:l.nama||email,email,noHp:"",uptd:l.uptd||"",role:"User",fotoProfil:""})});
+  let list=[...map.values()].sort((a,b)=>a.nama.localeCompare(b.nama));
+  const me=currentUser();
+  if(me&&!isVerif(me))list=list.filter(u=>u.email===me.email);
+  return list;
+}
+function a4SelectedUser(){
+  const list=a4Users();const me=currentUser();
+  if(!list.length)return me?{id:me.id,nama:me.nama,email:me.email,noHp:me.noHp||"",uptd:me.uptd||"",role:me.role||"User"}:null;
+  let user=list.find(u=>u.email===String(F.a4User||"").toLowerCase());
+  if(!user){
+    const withReports=list.find(u=>active(DB.laporan).some(l=>String(l.emailUser||"").toLowerCase()===u.email));
+    user=(me&&!isVerif(me)?list[0]:(withReports||list.find(u=>me&&u.email===me.email)||list[0]));
+    F.a4User=user.email;
+  }
+  return user;
+}
+function a4Reports(user){
+  if(!user)return[];
+  return active(DB.laporan)
+    .filter(l=>String(l.emailUser||"").toLowerCase()===user.email)
+    .filter(l=>(!F.a4Month||l.bulan===F.a4Month)&&(!F.a4Year||String(l.tahun)===String(F.a4Year))&&(!F.a4Status||l.status===F.a4Status))
+    .sort((a,b)=>String(a.tanggalPelaksanaan||a.createdAt||"").localeCompare(String(b.tanggalPelaksanaan||b.createdAt||"")));
+}
+function a4PeriodLabel(reports){
+  if(F.a4Month&&F.a4Year)return `Periode: ${F.a4Month} ${F.a4Year}`;
+  if(F.a4Month)return `Periode: Bulan ${F.a4Month}`;
+  if(F.a4Year)return `Periode: Tahun ${F.a4Year}`;
+  if(reports.length){
+    const dates=reports.map(l=>l.tanggalPelaksanaan).filter(Boolean).sort();
+    if(dates.length)return `Periode: ${fmtDate(dates[0])} s.d. ${fmtDate(dates[dates.length-1])}`;
+  }
+  return "Periode: Semua laporan";
+}
+function a4PhotoSrc(l,key,photoMap){
+  let src=l&&l[key]?String(l[key]):"";
+  const fileId=l&&l.fileIds?l.fileIds[key]:"";
+  if(!src&&fileId){const c=relayConfig();if(c.url)src=c.url+"/api/file?file_id="+encodeURIComponent(fileId)}
+  if(src&&photoMap&&photoMap[src])src=photoMap[src];
+  return src;
+}
+function a4PhotoHTML(l,key,label,photoMap){
+  const src=a4PhotoSrc(l,key,photoMap);
+  return `<figure>${src?`<img src="${esc(src)}" alt="${esc(label)}">`:`<div class="a4-photo-empty">${esc(label)}<br>tidak tersedia</div>`}<figcaption>${esc(label)}</figcaption></figure>`;
+}
+function a4KepalaTitle(uptd){
+  const map={
+    "UPTD Wilayah I":"Kepala UPTD Wilayah I",
+    "UPTD Wilayah II":"Kepala UPTD Wilayah II",
+    "UPTD Wilayah III":"Kepala UPTD Wilayah III",
+    "UPTD Wilayah IV":"Kepala UPTD Wilayah IV",
+    "UPTD Wilayah V":"Kepala UPTD Wilayah V",
+    "Dinas PUPR Ngawi":"Kepala Bidang Sumber Daya Air"
+  };
+  return map[String(uptd||"").trim()]||"Kepala";
+}
+function a4SheetHTML(user,reports,opts={}){
+  const photoMap=opts.photoMap||null;
+  const logoSrc=opts.logoSrc||"Logo-Ngawi.png";
+  const diterima=reports.filter(l=>l.status==="Diterima").length;
+  const menunggu=reports.filter(l=>l.status==="Menunggu Verifikasi").length;
+  const ditolak=reports.filter(l=>l.status==="Ditolak").length;
+  const dibuat=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  const uptdUser=(user&&user.uptd)||(reports[0]&&reports[0].uptd)||"";
+  const kepalaTitle=a4KepalaTitle(uptdUser);
+  const reportHTML=reports.length?reports.map((l,i)=>`
+    <section class="a4-report">
+      <h3>${i+1}. ${esc(l.pekerjaan||"Laporan Kegiatan")}</h3>
+      <div class="a4-detail">
+        <div><span>Tanggal Pelaksanaan</span>${fmtDate(l.tanggalPelaksanaan)}</div>
+        <div><span>Bulan / Tahun</span>${esc(l.bulan||"-")} ${esc(l.tahun||"")}</div>
+        <div><span>Daerah Irigasi</span>${esc(l.daerahIrigasi||"-")}</div>
+        <div><span>Desa</span>${esc(l.desa||"-")}</div>
+        <div><span>Luas / Volume</span>${esc(l.volume||"-")}</div>
+        <div><span>Status</span>${esc(l.status||"Menunggu Verifikasi")}</div>
+        <div><span>Diverifikasi Oleh</span>${esc(l.diverifikasiOleh||"-")}</div>
+        <div><span>Status Sinkron</span>${esc(l.syncStatus||"Lokal")}</div>
+        <div><span>Catatan Verifikator</span>${esc(l.catatan||"-")}</div>
+        <div><span>Saran Tindak Lanjut</span>${esc(l.saran||"-")}</div>
+      </div>
+      <div class="a4-photos">
+        ${a4PhotoHTML(l,"foto0","Foto 0%",photoMap)}
+        ${a4PhotoHTML(l,"foto50","Foto 50%",photoMap)}
+        ${a4PhotoHTML(l,"foto100","Foto 100%",photoMap)}
+      </div>
+    </section>`).join(""):`<div class="a4-empty">Belum ada laporan pada filter ini.</div>`;
+  return `<article class="a4-sheet">
+    <header class="a4-kop">
+      <img src="${esc(logoSrc)}" alt="Logo Kabupaten Ngawi" onerror="this.remove()">
+      <div class="kop-text">
+        <div class="pemerintah">PEMERINTAH KABUPATEN NGAWI</div>
+        <div class="dinas">DINAS PEKERJAAN UMUM DAN PENATAAN RUANG</div>
+        <div class="alamat">Jl. Raya Ngawi – Cepu Km.3 Ds. Ngawi Kec. Ngawi Kab. Ngawi</div>
+        <div class="alamat">Kode Pos 63251 Telp (0351) 748103 Email: dpuprnew@gmail.com</div>
+        <div class="alamat">Website : http://pupr.ngawikab.go.id</div>
+      </div>
+    </header>
+    <div class="a4-title">Lembar Laporan Kegiatan OP Jaringan Irigasi</div>
+    <div class="a4-subtitle">${esc(a4PeriodLabel(reports))} &nbsp;•&nbsp; Dibuat pada ${esc(dibuat)}</div>
+    <table class="a4-meta">
+      <tr><th>Nama User</th><td><b>${esc(user?user.nama:"-")}</b></td><th>Email / Login</th><td>${esc(user?user.email:"-")}</td></tr>
+      <tr><th>UPTD</th><td>${esc(user?user.uptd||"-":"-")}</td><th>No HP</th><td>${esc(user?user.noHp||"-":"-")}</td></tr>
+      <tr><th>Role</th><td>${esc(user?user.role||"User":"-")}</td><th>Jumlah Laporan</th><td>${reports.length} laporan</td></tr>
+    </table>
+    <div class="a4-summary">
+      <div><b>${reports.length}</b>Total Laporan</div>
+      <div><b>${diterima}</b>Diterima</div>
+      <div><b>${menunggu}</b>Menunggu</div>
+      <div><b>${ditolak}</b>Ditolak</div>
+    </div>
+    ${reportHTML}
+    <section class="a4-sign">
+      <div class="sign-box"><div>Mengetahui,</div><div>${esc(kepalaTitle)}</div><div class="space"></div><div class="name">( ______________________ )</div></div>
+      <div class="sign-box"><div>Pelapor</div><div>&nbsp;</div><div class="space"></div><div class="name">(${esc(user?user.nama:"-")})</div></div>
+    </section>
+    <footer class="a4-footer">${esc(copyrightText())}<br>Dokumen ini dihasilkan otomatis oleh aplikasi SIL-OP.</footer>
+  </article>`;
+}
+function lembarA4Page(){
+  const me=currentUser();const users=a4Users();const user=a4SelectedUser();const reports=a4Reports(user);
+  const years=[...new Set(active(DB.laporan).map(l=>String(l.tahun)).filter(Boolean))].sort().reverse();
+  return `<div class="page-head"><div><h2>Lembar Laporan A4</h2><p>Hasilkan lembar laporan tiap user dalam ukuran kertas A4 lengkap dengan Foto 0%, 50%, dan 100%.</p></div>
+  <button type="button" class="btn amber" onclick="downloadLembarA4()">⬇ Unduh Lembar A4 (.html)</button></div>
+  <div class="a4-controls">
+    <div class="field wide"><label>User</label><select class="input" ${me&&!isVerif(me)?"disabled":""} onchange="F.a4User=this.value;renderApp()">${users.map(u=>`<option value="${esc(u.email)}" ${user&&u.email===user.email?"selected":""}>${esc(u.nama)} • ${esc(u.uptd||"-")} • ${esc(u.email)}</option>`).join("")}</select></div>
+    <div class="field"><label>Bulan</label><select class="input" onchange="F.a4Month=this.value;renderApp()"><option value="">Semua Bulan</option>${MONTHS.map(m=>`<option ${F.a4Month===m?"selected":""}>${m}</option>`).join("")}</select></div>
+    <div class="field"><label>Tahun</label><select class="input" onchange="F.a4Year=this.value;renderApp()"><option value="">Semua Tahun</option>${years.map(y=>`<option ${String(F.a4Year)===y?"selected":""}>${y}</option>`).join("")}</select></div>
+    <div class="field"><label>Status</label><select class="input" onchange="F.a4Status=this.value;renderApp()"><option value="">Semua Status</option>${["Menunggu Verifikasi","Diterima","Ditolak","Diedit Verifikator"].map(st=>`<option ${F.a4Status===st?"selected":""}>${st}</option>`).join("")}</select></div>
+  </div>
+  <p class="small muted">Pratinjau di bawah memakai ukuran kertas A4 portrait (210 × 297 mm). File hasil unduhan berisi lembar A4 yang sama dan foto laporan.</p>
+  <div class="a4-wrap">${a4SheetHTML(user,reports)}</div>`;
+}
+function openLembarA4Email(encodedEmail){
+  const email=decodeURIComponent(encodedEmail||"").toLowerCase();const me=currentUser();
+  if(me&&!isVerif(me)&&email!==me.email){toast("User hanya dapat membuka lembar A4 miliknya sendiri","error");return}
+  F.a4User=email;closeModal();page="lembar-a4";renderApp();
+}
+function openLembarA4User(id){
+  const u=active(DB.users).find(x=>x.id===id);if(!u){toast("User tidak ditemukan","error");return}
+  openLembarA4Email(encodeURIComponent(u.email));
+}
+async function a4EmbedImage(src){
+  if(!src||String(src).startsWith("data:"))return src;
+  try{
+    const r=await fetch(src);if(!r.ok)throw new Error("fetch gagal");
+    const blob=await r.blob();
+    return await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob)});
+  }catch(e){return src}
+}
+async function downloadLembarA4(){
+  const user=a4SelectedUser();const reports=a4Reports(user);
+  if(!user){toast("User belum dipilih","error");return}
+  busy(true);
+  try{
+    const logoAbsolute=new URL("Logo-Ngawi.png",window.location.href).href;
+    const srcSet=new Set([logoAbsolute]);
+    reports.forEach(l=>["foto0","foto50","foto100"].forEach(k=>{const src=a4PhotoSrc(l,k);if(src)srcSet.add(src)}));
+    const photoMap={};
+    await Promise.all([...srcSet].map(async src=>{photoMap[src]=await a4EmbedImage(src)}));
+    const sheet=a4SheetHTML(user,reports,{photoMap,logoSrc:photoMap[logoAbsolute]||logoAbsolute});
+    const html=`<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="${esc(COPYRIGHT_OWNER)}"><meta name="copyright" content="${esc(copyrightText())}">
+<title>Lembar Laporan A4 - ${esc(user.nama)}</title><style>body{margin:0;background:#dbe7ec;padding:18px}${A4_CSS}</style></head>
+<body>${sheet}</body></html>`;
+    const periode=[F.a4Month,F.a4Year].filter(Boolean).join("_")||"Semua_Periode";
+    downloadBlob(html,`Lembar-Laporan-A4_${cleanName(user.nama)}_${cleanName(periode)}.html`,"text/html");
+    toast("Lembar A4 berhasil diunduh","success");
+  }catch(e){toast("Lembar A4 gagal dibuat: "+e.message,"error")}
+  busy(false);
+}
+/* END LEMBAR LAPORAN A4 */
+
 /* BERITA & INFORMASI */
 function beritaPage(){const q=(F.beritaQ||"").toLowerCase();const list=active(DB.berita).filter(b=>!q||b.judul.toLowerCase().includes(q)).sort(byNew);
  return `<div class="page-head"><div><h2>Berita & Pengumuman</h2><p>Informasi resmi untuk seluruh pengguna.</p></div>${isAdmin()?`<button type="button" class="btn" onclick="formBerita()">+ Tambah Berita</button>`:""}</div>
@@ -395,7 +627,7 @@ function usersPage(){ensureInitialAdmin();const list=active(DB.users).sort((a,b)
  <div class="table-wrap"><table><thead><tr><th>User</th><th>Email / No HP</th><th>UPTD</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
  ${list.map(u=>`<tr><td><div style="display:flex;gap:10px;align-items:center">${avatarHTML(u)}<span><b>${esc(u.nama)}</b>${isInitialAdmin(u)?' <span class="badge green">Admin Awal</span>':""}</span></div></td><td>${esc(u.email)}<div class="small muted">${esc(u.noHp||"")}</div></td><td>${esc(u.uptd)}</td>
  <td>${isInitialAdmin(u)?'<span class="badge green">Admin</span>':`<select class="input" style="min-width:140px" onchange="changeRole('${u.id}',this.value)">${options(ROLES,u.role)}</select>`}</td><td>${u.aktif===false?'<span class="badge red">Nonaktif</span>':'<span class="badge green">Aktif</span>'}</td>
- <td>${isInitialAdmin(u)?'<span class="small muted">Login admin • Password ADMIN_KEY Cloudflare</span>':`<div class="actions"><button type="button" class="btn small amber" onclick="resetPwForm('${u.id}')">Reset Password</button><button type="button" class="btn small secondary" onclick="emailForm('${u.id}')">Ganti Email</button><button type="button" class="btn small ${u.aktif===false?"":"danger"}" onclick="toggleUser('${u.id}')">${u.aktif===false?"Aktifkan":"Nonaktifkan"}</button></div>`}</td></tr>`).join("")}
+ <td>${isInitialAdmin(u)?`<div class="actions"><button type="button" class="btn small amber" onclick="openLembarA4User('${u.id}')">🧾 Lembar A4</button><span class="small muted">Login admin • Password ADMIN_KEY Cloudflare</span></div>`:`<div class="actions"><button type="button" class="btn small amber" onclick="openLembarA4User('${u.id}')">🧾 Lembar A4</button><button type="button" class="btn small amber" onclick="resetPwForm('${u.id}')">Reset Password</button><button type="button" class="btn small secondary" onclick="emailForm('${u.id}')">Ganti Email</button><button type="button" class="btn small ${u.aktif===false?"":"danger"}" onclick="toggleUser('${u.id}')">${u.aktif===false?"Aktifkan":"Nonaktifkan"}</button></div>`}</td></tr>`).join("")}
  </tbody></table></div>`}
 async function changeRole(id,role){const u=DB.users.find(x=>x.id===id);if(isInitialAdmin(u)){toast("Role Admin awal tidak dapat diubah","error");renderApp();return}const admins=active(DB.users).filter(x=>x.role==="Admin");
  if(u.role==="Admin"&&role!=="Admin"&&admins.length<=1){toast("Tidak bisa menurunkan satu-satunya Admin","error");renderApp();return}
@@ -472,12 +704,17 @@ const PANDUAN_MD=`# Panduan Setup SIL-OP Mandiri
 - Rekap Semua dan Hasil Keseluruhan
 - Backup lalu Restore
 - Tes koneksi dan sinkronisasi Telegram
+- Lembar Laporan A4 per user lengkap dengan Foto 0%, 50%, dan 100%
+- KOP A4 mengikuti contoh KOP surat Dinas PUPR Kabupaten Ngawi
+- Tanda tangan A4: mengetahui Kepala di kiri dan pelapor di kanan, jabatan Kepala mengikuti UPTD user
+- Di bawah tulisan Pelapor tidak ditampilkan nama UPTD, langsung ruang tanda tangan lalu nama pelapor
+- Copyright SIL-OP tampil di halaman Login, aplikasi, dan lembar A4
 `;
 function panduanHTML(){return `<div class="panduan"><h3>1. Menjalankan Aplikasi</h3><ol><li>Simpan <code>index.html</code> di folder khusus.</li><li>Letakkan <code>Logo-Ngawi.png</code> di folder yang sama bila ada.</li><li>Buka file di browser atau upload ke hosting statis seperti GitHub Pages atau Netlify.</li><li>Perangkat baru langsung menampilkan Login/Daftar. Admin awal login dengan username <code>admin</code> dan password ADMIN_KEY Cloudflare. Pengguna lain kemudian Registrasi.</li></ol>
 <h3>2. Membuat Bot Telegram</h3><ol><li>Buka Telegram, cari <b>@BotFather</b>, kirim <code>/newbot</code>, simpan BOT_TOKEN.</li><li>Buat channel baru dan pastikan <b>pribadi/private</b>.</li><li>Tambahkan bot sebagai Administrator channel dengan izin Post, Edit, dan Delete Messages.</li></ol>
 <h3>3. Mendapatkan CHANNEL_ID</h3><ol><li>Kirim pesan percobaan ke channel setelah bot menjadi admin.</li><li>Buka <code>https://api.telegram.org/bot&lt;BOT_TOKEN&gt;/getUpdates</code> di browser.</li><li>Cari <code>channel_post</code>, lalu <code>chat</code>, lalu <code>id</code>. Nilainya biasanya diawali <code>-100</code>.</li></ol>
 <h3>4. Menghubungkan Aplikasi, Khusus Admin</h3><ol><li>Admin membuat Cloudflare Worker dari <code>telegram-relay-worker.js</code>.</li><li>Admin menyimpan BOT_TOKEN, CHANNEL_ID, dan ADMIN_KEY sebagai Secrets di Worker.</li><li>Admin mengisi URL Worker pada <code>config.js</code> dan menguploadnya ke GitHub bersama <code>index.html</code>.</li><li>Login Admin awal dengan username <code>admin</code> dan password ADMIN_KEY, buka Pengaturan Telegram, lalu Tes Relay.</li><li>Karyawan tidak mengisi pengaturan Telegram.</li></ol>
-<h3>5. Keamanan dan Keterbatasan</h3><ul><li>BOT_TOKEN dan CHANNEL_ID hanya disimpan sebagai Secrets di Worker oleh Admin. Token tidak ada di aplikasi karyawan.</li><li>Bot API tidak bisa membaca seluruh riwayat channel secara bebas, karena itu aplikasi memakai getUpdates, cache perangkat, dan Export/Import Index.</li><li>Backup berkala dari menu Backup & Restore.</li></ul></div>`}
+<h3>5. Keamanan dan Keterbatasan</h3><ul><li>BOT_TOKEN dan CHANNEL_ID hanya disimpan sebagai Secrets di Worker oleh Admin. Token tidak ada di aplikasi karyawan.</li><li>Bot API tidak bisa membaca seluruh riwayat channel secara bebas, karena itu aplikasi memakai getUpdates, cache perangkat, dan Export/Import Index.</li><li>Backup berkala dari menu Backup & Restore.</li><li>Menu <b>Lembar Laporan A4</b> menghasilkan lembar laporan tiap user dalam ukuran kertas A4 lengkap dengan Foto 0%, 50%, dan 100%, lalu dapat diunduh sebagai file HTML A4.</li><li>Copyright SIL-OP tampil di halaman Login, aplikasi, dan lembar A4.</li><li>KOP lembar A4 mengikuti contoh KOP surat Dinas PUPR Kabupaten Ngawi. Tanda tangan mengetahui Kepala berada di sebelah kiri dan pelapor di sebelah kanan. Jabatan Kepala mengikuti UPTD user: Wilayah I sampai V menjadi Kepala UPTD wilayah masing-masing, sedangkan Dinas PUPR Ngawi menjadi Kepala Bidang Sumber Daya Air. Di bawah tulisan Pelapor tidak ditampilkan nama UPTD, langsung ruang tanda tangan lalu nama pelapor.</li></ul></div>`}
 function panduanPage(){return `<div class="page-head"><div><h2>Panduan Setup</h2><p>Langkah lengkap Telegram, hosting, dan pengujian.</p></div><button type="button" class="btn amber" onclick="downloadBlob(PANDUAN_MD,'PANDUAN-SETUP.md','text/markdown')">⬇ Unduh Panduan .md</button></div><section class="card">${panduanHTML()}</section>`}
 function openPanduanModal(){openModal(`<div class="section-title"><h3>Panduan Setup SIL-OP</h3><button type="button" class="btn small secondary" onclick="closeModal()">Tutup ✕</button></div>${panduanHTML()}<button type="button" class="btn" onclick="downloadBlob(PANDUAN_MD,'PANDUAN-SETUP.md','text/markdown')">⬇ Unduh Panduan .md</button>`,true)}
 /* INIT */
